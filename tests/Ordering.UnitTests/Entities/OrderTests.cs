@@ -231,4 +231,56 @@ public sealed class OrderTests
             () => order.UpdateEstimatedPreparationTime(
                 DateTime.UtcNow.AddHours(1)));
     }
+
+
+    [Fact]
+    public void MarkAsPaid_WithPendingOrderBeforeDeadline_ShouldMarkOrderAsPaid()
+    {
+        var order = CreateOrder();
+
+        order.MarkAsPaid();
+
+        Assert.Equal(OrderStatus.Paid, order.Status);
+        Assert.NotNull(order.PaidAtUtc);
+        Assert.Equal(2, order.StatusHistory.Count);
+    }
+
+    [Fact]
+    public void MarkAsPaid_WithAlreadyPaidOrder_ShouldThrow()
+    {
+        var order = CreateOrder();
+
+        order.MarkAsPaid();
+
+        Assert.Throws<InvalidOperationException>(
+            () => order.MarkAsPaid());
+    }
+
+
+    [Fact]
+    public void ExpireIfPaymentDeadlinePassed_AfterDeadline_ShouldCancelOrder()
+    {
+        var order = CreateOrder();
+
+        var expired = order.ExpireIfPaymentDeadlinePassed(
+            order.PaymentDeadlineUtc.AddSeconds(1));
+
+        Assert.True(expired);
+        Assert.Equal(OrderStatus.Cancelled, order.Status);
+        Assert.NotNull(order.CancelledAtUtc);
+        Assert.Equal(2, order.StatusHistory.Count);
+    }
+
+    [Fact]
+    public void ExpireIfPaymentDeadlinePassed_BeforeDeadline_ShouldKeepOrderPending()
+    {
+        var order = CreateOrder();
+
+        var expired = order.ExpireIfPaymentDeadlinePassed(
+            order.PaymentDeadlineUtc.AddSeconds(-1));
+
+        Assert.False(expired);
+        Assert.Equal(OrderStatus.Pending, order.Status);
+    }
+
 }

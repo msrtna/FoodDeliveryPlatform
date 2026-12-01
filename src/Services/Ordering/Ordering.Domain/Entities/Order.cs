@@ -31,6 +31,8 @@ public sealed class Order
 
     public string? DeliveryInstructions { get; private set; }
 
+    public DateTime PaymentDeadlineUtc { get; private set; }
+
     public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
 
     public IReadOnlyCollection<OrderStatusHistory> StatusHistory =>
@@ -165,6 +167,7 @@ public sealed class Order
             DiscountCode = discountCode?.Trim(),
             IdempotencyKey = idempotencyKey.Trim(),
             Status = OrderStatus.Pending,
+            PaymentDeadlineUtc = DateTime.UtcNow.AddHours(1),
             CreatedAtUtc = DateTime.UtcNow
         };
 
@@ -342,6 +345,41 @@ public sealed class Order
                 request.Reason);
         }
     }
+
+
+    public bool ExpireIfPaymentDeadlinePassed(DateTime utcNow)
+    {
+        if (Status != OrderStatus.Pending)
+            return false;
+
+        if (utcNow < PaymentDeadlineUtc)
+            return false;
+
+        ChangeStatus(
+            OrderStatus.Cancelled,
+            "Payment deadline expired.");
+
+        return true;
+    }
+
+
+    public void MarkAsPaid()
+    {
+        if (Status != OrderStatus.Pending)
+        {
+            throw new InvalidOperationException(
+                "Only pending orders can be paid.");
+        }
+
+        if (DateTime.UtcNow >= PaymentDeadlineUtc)
+        {
+            throw new InvalidOperationException(
+                "Payment deadline has expired.");
+        }
+
+        ChangeStatus(OrderStatus.Paid);
+    }
+
 
     private static void ValidateRequiredText(string value, string parameterName)
     {
