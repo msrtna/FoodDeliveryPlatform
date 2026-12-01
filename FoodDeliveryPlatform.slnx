@@ -16,7 +16,12 @@
     <Project Path="src/Services/Identity/Identity.Infrastructure/Identity.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Services/Notification/" />
-  <Folder Name="/src/Services/Ordering/" />
+  <Folder Name="/src/Services/Ordering/">
+    <Project Path="src/Services/Ordering/Ordering.Api/Ordering.Api.csproj" Id="264b3396-3cc0-4c66-9175-895ce76f385e" />
+    <Project Path="src/Services/Ordering/Ordering.Application/Ordering.Application.csproj" Id="d2ab736b-e31d-46a2-a5eb-ef6ce8bb8892" />
+    <Project Path="src/Services/Ordering/Ordering.Domain/Ordering.Domain.csproj" Id="ede671bf-2f03-4fba-b29c-44b04ee12bbe" />
+    <Project Path="src/Services/Ordering/Ordering.Infrastructure/Ordering.Infrastructure.csproj" Id="13bdd454-cbd4-46cb-9c1c-9aab02af0a82" />
+  </Folder>
   <Folder Name="/src/Services/Payment/" />
   <Folder Name="/src/Services/Restaurant/">
     <Project Path="src/Services/Restaurant/Restaurant.Api/Restaurant.Api.csproj" Id="f1605154-6bc3-4e1c-9e6a-528c4f9d9d46" />
@@ -27,6 +32,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Identity.IntegrationTests/Identity.IntegrationTests.csproj" Id="c18d8e22-94c9-480e-9973-8752018599d7" />
     <Project Path="tests/Identity.UnitTests/Identity.UnitTests.csproj" Id="2ac25d25-80ee-4b33-bca2-1d21d7548f9b" />
+    <Project Path="tests/Ordering.UnitTests/Ordering.UnitTests.csproj" Id="30cda23c-d7e1-4f83-bd3d-ba500b4719ff" />
     <Project Path="tests/Restaurant.IntegrationTests/Restaurant.IntegrationTests.csproj" Id="48b5050a-8734-40a0-8a36-270fa74ce40e" />
     <Project Path="tests/Restaurant.UnitTests/Restaurant.UnitTests.csproj" Id="b290d8e8-f161-4c8d-8980-f600b1e725e6" />
   </Folder>
