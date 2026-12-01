@@ -29,6 +29,7 @@ public sealed class OrderTests
             5m,
             3m,
             "SAVE5",
+            TimeSpan.FromHours(1),
             Guid.CreateVersion7().ToString());
     }
 
@@ -238,7 +239,9 @@ public sealed class OrderTests
     {
         var order = CreateOrder();
 
-        order.MarkAsPaid();
+        order.MarkAsPaid(
+            DateTime.UtcNow,
+            TimeSpan.FromMinutes(10));
 
         Assert.Equal(OrderStatus.Paid, order.Status);
         Assert.NotNull(order.PaidAtUtc);
@@ -250,10 +253,14 @@ public sealed class OrderTests
     {
         var order = CreateOrder();
 
-        order.MarkAsPaid();
+        order.MarkAsPaid(
+            DateTime.UtcNow,
+            TimeSpan.FromMinutes(10));
 
         Assert.Throws<InvalidOperationException>(
-            () => order.MarkAsPaid());
+            () => order.MarkAsPaid(
+    DateTime.UtcNow,
+    TimeSpan.FromMinutes(10)));
     }
 
 
@@ -281,6 +288,56 @@ public sealed class OrderTests
 
         Assert.False(expired);
         Assert.Equal(OrderStatus.Pending, order.Status);
+    }
+
+
+    [Fact]
+    public void ConfirmByRestaurant_WithPaidOrderBeforeDeadline_ShouldConfirmOrder()
+    {
+        var order = CreateOrder();
+        order.MarkAsPaid(
+            DateTime.UtcNow,
+            TimeSpan.FromMinutes(10));
+        var estimatedPreparationTime = DateTime.UtcNow.AddMinutes(40);
+
+        order.ConfirmByRestaurant(estimatedPreparationTime);
+
+        Assert.Equal(OrderStatus.Confirmed, order.Status);
+        Assert.NotNull(order.ConfirmedAtUtc);
+        Assert.Equal(
+            estimatedPreparationTime,
+            order.EstimatedPreparationTimeUtc);
+    }
+
+    [Fact]
+    public void ExpireIfRestaurantResponseDeadlinePassed_AfterDeadline_ShouldCancelOrder()
+    {
+        var order = CreateOrder();
+        order.MarkAsPaid(
+            DateTime.UtcNow,
+            TimeSpan.FromMinutes(10));
+        var expired = order.ExpireIfRestaurantResponseDeadlinePassed(
+            order.RestaurantResponseDeadlineUtc!.Value.AddSeconds(1));
+
+        Assert.True(expired);
+        Assert.Equal(OrderStatus.Cancelled, order.Status);
+        Assert.Equal(
+            "Restaurant response deadline expired.",
+            order.CancellationReason);
+    }
+
+    [Fact]
+    public void ExpireIfRestaurantResponseDeadlinePassed_BeforeDeadline_ShouldKeepOrderPaid()
+    {
+        var order = CreateOrder();
+        order.MarkAsPaid(
+            DateTime.UtcNow,
+            TimeSpan.FromMinutes(10));
+        var expired = order.ExpireIfRestaurantResponseDeadlinePassed(
+            order.RestaurantResponseDeadlineUtc!.Value.AddSeconds(-1));
+
+        Assert.False(expired);
+        Assert.Equal(OrderStatus.Paid, order.Status);
     }
 
 }

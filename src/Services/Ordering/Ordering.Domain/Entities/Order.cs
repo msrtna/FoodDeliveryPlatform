@@ -78,6 +78,8 @@ public sealed class Order
 
     public string? IdempotencyKey { get; private set; }
 
+    public DateTime? RestaurantResponseDeadlineUtc { get; private set; }
+
     private Order()
     {
     }
@@ -100,6 +102,7 @@ public sealed class Order
         decimal discountAmount,
         decimal deliveryFee,
         string? discountCode,
+        TimeSpan paymentTimeout,
         string idempotencyKey)
     {
         if (customerId == Guid.Empty)
@@ -146,6 +149,13 @@ public sealed class Order
                 "Discount code cannot be empty when provided.",
                 nameof(discountCode));
 
+        if (paymentTimeout <= TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(paymentTimeout),
+                "Payment timeout must be greater than zero.");
+        }
+
         var order = new Order
         {
             Id = Guid.CreateVersion7(),
@@ -167,7 +177,7 @@ public sealed class Order
             DiscountCode = discountCode?.Trim(),
             IdempotencyKey = idempotencyKey.Trim(),
             Status = OrderStatus.Pending,
-            PaymentDeadlineUtc = DateTime.UtcNow.AddHours(1),
+            PaymentDeadlineUtc = DateTime.UtcNow.Add(paymentTimeout),
             CreatedAtUtc = DateTime.UtcNow
         };
 
@@ -363,7 +373,9 @@ public sealed class Order
     }
 
 
-    public void MarkAsPaid()
+    public void MarkAsPaid(
+        DateTime utcNow,
+        TimeSpan restaurantResponseTimeout)
     {
         if (Status != OrderStatus.Pending)
         {
@@ -371,13 +383,65 @@ public sealed class Order
                 "Only pending orders can be paid.");
         }
 
-        if (DateTime.UtcNow >= PaymentDeadlineUtc)
+        if (utcNow >= PaymentDeadlineUtc)
         {
             throw new InvalidOperationException(
                 "Payment deadline has expired.");
         }
 
+        if (restaurantResponseTimeout <= TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(restaurantResponseTimeout),
+                "Restaurant response timeout must be greater than zero.");
+        }
+
         ChangeStatus(OrderStatus.Paid);
+
+        PaidAtUtc = utcNow;
+        RestaurantResponseDeadlineUtc = utcNow.Add(restaurantResponseTimeout);
+    }
+
+
+    public void ConfirmByRestaurant(
+        DateTime estimatedPreparationTimeUtc)
+    {
+        if (Status != OrderStatus.Paid)
+        {
+            throw new InvalidOperationException(
+                "Only paid orders can be confirmed by the restaurant.");
+        }
+
+        if (RestaurantResponseDeadlineUtc is null ||
+            DateTime.UtcNow >= RestaurantResponseDeadlineUtc.Value)
+        {
+            throw new InvalidOperationException(
+                "Restaurant response deadline has expired.");
+        }
+
+        ChangeStatus(OrderStatus.Confirmed);
+
+        UpdateEstimatedPreparationTime(
+            estimatedPreparationTimeUtc);
+    }
+
+
+    public bool ExpireIfRestaurantResponseDeadlinePassed(DateTime utcNow)
+    {
+        if (Status != OrderStatus.Paid)
+            return false;
+
+        if (RestaurantResponseDeadlineUtc is null ||
+            utcNow < RestaurantResponseDeadlineUtc.Value)
+        {
+            return false;
+        }
+
+        ChangeStatus(
+            OrderStatus.Cancelled,
+            "Restaurant response deadline expired.");
+
+        return true;
     }
 
 
