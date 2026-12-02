@@ -1,5 +1,6 @@
 ﻿
 using Ordering.Domain.Enums;
+using Ordering.Domain.ValueObjects;
 
 namespace Ordering.Domain.Entities;
 
@@ -21,15 +22,7 @@ public sealed class Order
 
     public string CustomerPhone { get; private set; } = null!;
 
-    public string DeliveryProvince { get; private set; } = null!;
-
-    public string DeliveryCity { get; private set; } = null!;
-
-    public string DeliveryStreetAddress { get; private set; } = null!;
-
-    public string? DeliveryPostalCode { get; private set; }
-
-    public string? DeliveryInstructions { get; private set; }
+    public DeliveryAddressSnapshot DeliveryAddress { get; private set; } = null!;
 
     public DateTime PaymentDeadlineUtc { get; private set; }
 
@@ -90,11 +83,7 @@ public sealed class Order
         string restaurantName,
         string restaurantPhone,
         string customerPhone,
-        string deliveryProvince,
-        string deliveryCity,
-        string deliveryStreetAddress,
-        string? deliveryPostalCode,
-        string? deliveryInstructions,
+        DeliveryAddressSnapshot deliveryAddress,
         DeliveryScheduleType scheduleType,
         DateTime scheduledStartUtc,
         DateTime scheduledEndUtc,
@@ -114,10 +103,9 @@ public sealed class Order
         ValidateRequiredText(restaurantName, nameof(restaurantName));
         ValidateRequiredText(restaurantPhone, nameof(restaurantPhone));
         ValidateRequiredText(customerPhone, nameof(customerPhone));
-        ValidateRequiredText(deliveryProvince, nameof(deliveryProvince));
-        ValidateRequiredText(deliveryCity, nameof(deliveryCity));
-        ValidateRequiredText(deliveryStreetAddress, nameof(deliveryStreetAddress));
         ValidateRequiredText(idempotencyKey, nameof(idempotencyKey));
+
+        ArgumentNullException.ThrowIfNull(deliveryAddress);
 
         if (!Enum.IsDefined(scheduleType))
             throw new ArgumentOutOfRangeException(nameof(scheduleType));
@@ -156,19 +144,17 @@ public sealed class Order
                 "Payment timeout must be greater than zero.");
         }
 
+        var now = DateTime.UtcNow;
+        var orderId = Guid.CreateVersion7();
         var order = new Order
         {
-            Id = Guid.CreateVersion7(),
+            Id = orderId,
             CustomerId = customerId,
             RestaurantId = restaurantId,
             RestaurantName = restaurantName.Trim(),
             RestaurantPhone = restaurantPhone.Trim(),
             CustomerPhone = customerPhone.Trim(),
-            DeliveryProvince = deliveryProvince.Trim(),
-            DeliveryCity = deliveryCity.Trim(),
-            DeliveryStreetAddress = deliveryStreetAddress.Trim(),
-            DeliveryPostalCode = deliveryPostalCode?.Trim(),
-            DeliveryInstructions = deliveryInstructions?.Trim(),
+            DeliveryAddress = deliveryAddress,
             ScheduleType = scheduleType,
             ScheduledStartUtc = scheduledStartUtc,
             ScheduledEndUtc = scheduledEndUtc,
@@ -177,13 +163,14 @@ public sealed class Order
             DiscountCode = discountCode?.Trim(),
             IdempotencyKey = idempotencyKey.Trim(),
             Status = OrderStatus.Pending,
-            PaymentDeadlineUtc = DateTime.UtcNow.Add(paymentTimeout),
-            CreatedAtUtc = DateTime.UtcNow
+            PaymentDeadlineUtc = now.Add(paymentTimeout),
+            CreatedAtUtc = now
         };
-
+        
         foreach (var item in items)
         {
             order._items.Add(OrderItem.Create(
+                orderId,
                 item.MenuItemId,
                 item.MenuItemName,
                 item.UnitPrice,
@@ -356,7 +343,6 @@ public sealed class Order
         }
     }
 
-
     public bool ExpireIfPaymentDeadlinePassed(DateTime utcNow)
     {
         if (Status != OrderStatus.Pending)
@@ -371,7 +357,6 @@ public sealed class Order
 
         return true;
     }
-
 
     public void MarkAsPaid(
         DateTime utcNow,
@@ -396,12 +381,13 @@ public sealed class Order
                 "Restaurant response timeout must be greater than zero.");
         }
 
-        ChangeStatus(OrderStatus.Paid);
-
+        Status = OrderStatus.Paid;
         PaidAtUtc = utcNow;
         RestaurantResponseDeadlineUtc = utcNow.Add(restaurantResponseTimeout);
-    }
 
+        _statusHistory.Add(
+            OrderStatusHistory.Create(Id, OrderStatus.Paid));
+    }
 
     public void ConfirmByRestaurant(
         DateTime estimatedPreparationTimeUtc)
@@ -425,7 +411,6 @@ public sealed class Order
             estimatedPreparationTimeUtc);
     }
 
-
     public bool ExpireIfRestaurantResponseDeadlinePassed(DateTime utcNow)
     {
         if (Status != OrderStatus.Paid)
@@ -443,7 +428,6 @@ public sealed class Order
 
         return true;
     }
-
 
     private static void ValidateRequiredText(string value, string parameterName)
     {

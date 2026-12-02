@@ -1,6 +1,7 @@
 ﻿
 using Ordering.Domain.Entities;
 using Ordering.Domain.Enums;
+using Ordering.Domain.ValueObjects;
 
 namespace Ordering.UnitTests.Entities;
 
@@ -8,23 +9,27 @@ public sealed class OrderTests
 {
     private static Order CreateOrder()
     {
+        var deliveryAddress = DeliveryAddressSnapshot.Create(
+            "Test Province",
+            "Test City",
+            "Test Street",
+            "12345",
+            "987654321",
+            null);
+
         return Order.Create(
             Guid.CreateVersion7(),
             Guid.CreateVersion7(),
             "Test Restaurant",
             "123456789",
             "987654321",
-            "Test Province",
-            "Test City",
-            "Test Street",
-            "12345",
-            null,
+            deliveryAddress,
             DeliveryScheduleType.ASAP,
             DateTime.UtcNow.AddMinutes(10),
             DateTime.UtcNow.AddMinutes(60),
             [
                 (Guid.CreateVersion7(), "Pizza", 20m, 2),
-                (Guid.CreateVersion7(), "Burger", 10m, 1)
+            (Guid.CreateVersion7(), "Burger", 10m, 1)
             ],
             5m,
             3m,
@@ -340,4 +345,62 @@ public sealed class OrderTests
         Assert.Equal(OrderStatus.Paid, order.Status);
     }
 
+    [Fact]
+    public void Create_ShouldStoreDeliveryAddressSnapshot()
+    {
+        var order = CreateOrder();
+
+        Assert.Equal("Test Province", order.DeliveryAddress.Province);
+        Assert.Equal("Test City", order.DeliveryAddress.City);
+        Assert.Equal("Test Street", order.DeliveryAddress.StreetAddress);
+        Assert.Equal("12345", order.DeliveryAddress.PostalCode);
+        Assert.Equal("987654321", order.DeliveryAddress.RecipientPhoneNumber);
+        Assert.Null(order.DeliveryAddress.DeliveryInstructions);
+    }
+
+    [Fact]
+    public void Create_ShouldPreserveCustomerPhoneSeparatelyFromDeliveryPhone()
+    {
+        var order = CreateOrder();
+
+        Assert.Equal("987654321", order.CustomerPhone);
+        Assert.Equal(
+            "987654321",
+            order.DeliveryAddress.RecipientPhoneNumber);
+    }
+
+    [Fact]
+    public void Create_ShouldPreserveDeliveryInstructionsSnapshot()
+    {
+        var address = DeliveryAddressSnapshot.Create(
+            "Test Province",
+            "Test City",
+            "Test Street",
+            "12345",
+            "987654321",
+            "Ring apartment 5");
+
+        var order = Order.Create(
+            Guid.CreateVersion7(),
+            Guid.CreateVersion7(),
+            "Test Restaurant",
+            "123456789",
+            "987654321",
+            address,
+            DeliveryScheduleType.ASAP,
+            DateTime.UtcNow.AddMinutes(10),
+            DateTime.UtcNow.AddMinutes(60),
+            [
+                (Guid.CreateVersion7(), "Pizza", 20m, 1)
+            ],
+            0m,
+            3m,
+            null,
+            TimeSpan.FromHours(1),
+            Guid.CreateVersion7().ToString());
+
+        Assert.Equal(
+            "Ring apartment 5",
+            order.DeliveryAddress.DeliveryInstructions);
+    }
 }
