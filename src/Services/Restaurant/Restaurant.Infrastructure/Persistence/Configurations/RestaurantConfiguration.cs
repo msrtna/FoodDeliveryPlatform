@@ -21,6 +21,10 @@ public sealed class RestaurantConfiguration
         builder.Property(r => r.Description)
             .HasMaxLength(1000);
 
+        builder.Property(r => r.PhoneNumber)
+            .IsRequired()
+            .HasMaxLength(30);
+
         builder.Property(r => r.IsActive)
             .IsRequired();
 

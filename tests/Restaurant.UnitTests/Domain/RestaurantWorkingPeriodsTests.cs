@@ -14,7 +14,9 @@ public sealed class RestaurantWorkingPeriodsTests
     new RestaurantAddress(
         "Tehran Province",
         "Tehran",
-        "Valiasr Street"));
+        "Valiasr Street"),
+            null,
+            "1234567890");
 
         var periods = new List<WorkingPeriod>
         {
@@ -50,7 +52,9 @@ public sealed class RestaurantWorkingPeriodsTests
     new RestaurantAddress(
         "Tehran Province",
         "Tehran",
-        "Valiasr Street"));
+        "Valiasr Street"),
+            null,
+            "1234567890");
 
         var periods = new List<WorkingPeriod>
         {
@@ -79,7 +83,9 @@ public sealed class RestaurantWorkingPeriodsTests
     new RestaurantAddress(
         "Tehran Province",
         "Tehran",
-        "Valiasr Street"));
+        "Valiasr Street"),
+            null,
+            "1234567890");
 
         var periods = new List<WorkingPeriod>
         {
@@ -111,7 +117,9 @@ public sealed class RestaurantWorkingPeriodsTests
     new RestaurantAddress(
         "Tehran Province",
         "Tehran",
-        "Valiasr Street"));
+        "Valiasr Street"),
+            null,
+            "1234567890");
 
         var originalPeriod = new WorkingPeriod(
             DayOfWeek.Monday,
@@ -151,7 +159,9 @@ public sealed class RestaurantWorkingPeriodsTests
     new RestaurantAddress(
         "Tehran Province",
         "Tehran",
-        "Valiasr Street"));
+        "Valiasr Street"),
+            null,
+            "1234567890");
 
         restaurant.UpdateWorkingPeriods(
         [
@@ -176,7 +186,9 @@ public sealed class RestaurantWorkingPeriodsTests
     new RestaurantAddress(
         "Tehran Province",
         "Tehran",
-        "Valiasr Street"));
+        "Valiasr Street"),
+            null,
+            "1234567890");
 
         // Act
         var action = () => restaurant.UpdateWorkingPeriods(null!);

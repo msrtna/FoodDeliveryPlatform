@@ -17,6 +17,7 @@ public sealed class CreateRestaurantCommandValidatorTests
             "Tehran",
             "Tehran",
             "Valiasr Street",
+            "1234567890",
             "1234567890");
 
         var result = _validator.Validate(command);
@@ -33,6 +34,7 @@ public sealed class CreateRestaurantCommandValidatorTests
             "Tehran",
             "Tehran",
             "Valiasr Street",
+            "1234567890",
             "1234567890");
 
         var result = _validator.Validate(command);
@@ -50,7 +52,8 @@ public sealed class CreateRestaurantCommandValidatorTests
             "Tehran",
             "Tehran",
             "Valiasr Street",
-            null);
+            null,
+            "1234567890");
 
         var result = _validator.Validate(command);
 
@@ -67,7 +70,8 @@ public sealed class CreateRestaurantCommandValidatorTests
             "",
             "Tehran",
             "Valiasr Street",
-            null);
+            null,
+            "1234567890");
 
         var result = _validator.Validate(command);
 
@@ -84,7 +88,7 @@ public sealed class CreateRestaurantCommandValidatorTests
             "Tehran",
             "",
             "Valiasr Street",
-            null);
+            null, "1234567890");
 
         var result = _validator.Validate(command);
 
@@ -101,7 +105,7 @@ public sealed class CreateRestaurantCommandValidatorTests
             "Tehran",
             "Tehran",
             "",
-            null);
+            null, "1234567890");
 
         var result = _validator.Validate(command);
 

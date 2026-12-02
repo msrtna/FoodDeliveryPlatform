@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿
+using MediatR;
 using Restaurant.Application.Abstractions.Persistence;
 using Restaurant.Application.DTOs.Restaurants;
 
@@ -24,9 +25,7 @@ public sealed class GetRestaurantByIdQueryHandler
             cancellationToken);
 
         if (restaurant is null)
-        {
             return null;
-        }
 
         return new RestaurantDto(
             restaurant.Id,
@@ -36,6 +35,7 @@ public sealed class GetRestaurantByIdQueryHandler
             restaurant.Address.City,
             restaurant.Address.StreetAddress,
             restaurant.Address.PostalCode,
+            restaurant.PhoneNumber,
             restaurant.IsActive,
             restaurant.CreatedAtUtc);
     }

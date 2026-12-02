@@ -18,6 +18,7 @@ public sealed class UpdateRestaurantCommandValidatorTests
             "Tehran",
             "Tehran",
             "Valiasr Street",
+            "1234567890",
             "1234567890");
 
         var result = _validator.Validate(command);
@@ -84,6 +85,7 @@ public sealed class UpdateRestaurantCommandValidatorTests
             "Tehran",
             "Tehran",
             "Valiasr Street",
+            "1234567890",
             "1234567890");
     }
 }

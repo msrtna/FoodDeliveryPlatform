@@ -174,7 +174,9 @@ public sealed class UpdateRestaurantWorkingPeriodsCommandHandlerTests
             new RestaurantAddress(
                 "Tehran",
                 "Tehran",
-                "Valiasr Street"));
+                "Valiasr Street"),
+            null,
+            "1234567890");
     }
 
     private UpdateRestaurantWorkingPeriodsCommandHandler CreateHandler()

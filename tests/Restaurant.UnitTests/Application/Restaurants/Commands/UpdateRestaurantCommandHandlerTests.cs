@@ -29,7 +29,9 @@ public sealed class UpdateRestaurantCommandHandlerTests
             new RestaurantAddress(
                 "Tehran",
                 "Tehran",
-                "Old Street"));
+                "Old Street"),
+            null,
+            "1234567890");
 
         _repositoryMock
             .Setup(repository => repository.GetByIdAsync(
@@ -50,6 +52,7 @@ public sealed class UpdateRestaurantCommandHandlerTests
             "Alborz",
             "Karaj",
             "New Street",
+            "12345",
             "12345");
 
         // Act
@@ -91,7 +94,8 @@ public sealed class UpdateRestaurantCommandHandlerTests
             "Tehran",
             "Tehran",
             "New Street",
-            null);
+            null,
+            "1234567890");
 
         // Act
         var result = await _handler.Handle(
@@ -116,7 +120,9 @@ public sealed class UpdateRestaurantCommandHandlerTests
             new RestaurantAddress(
                 "Tehran",
                 "Tehran",
-                "Old Street"));
+                "Old Street"),
+            null,
+            "1234567890");
 
         _repositoryMock
             .Setup(repository => repository.GetByIdAsync(
@@ -137,7 +143,8 @@ public sealed class UpdateRestaurantCommandHandlerTests
             "Tehran",
             "Tehran",
             "New Street",
-            null);
+            null,
+            "1234567890");
 
         // Act
         var exception = await Assert.ThrowsAsync<DomainException>(

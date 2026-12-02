@@ -13,6 +13,8 @@ public sealed class CreateMenuItemCommandHandlerTests
 {
     private readonly Mock<IRestaurantRepository> _restaurantRepository = new();
     private readonly Mock<IMenuCategoryRepository> _menuCategoryRepository = new();
+    private const string ValidPhoneNumber = "02112345678";
+
 
     private readonly CreateMenuItemCommandHandler _handler;
 
@@ -219,7 +221,9 @@ public sealed class CreateMenuItemCommandHandlerTests
 
         return new RestaurantEntity(
             "Test Restaurant",
-            address);
+            address,
+            null,
+            ValidPhoneNumber);
     }
 
     private static MenuCategory CreateCategory(Guid restaurantId)

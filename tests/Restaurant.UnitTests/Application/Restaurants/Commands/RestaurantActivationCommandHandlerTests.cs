@@ -21,7 +21,9 @@ public sealed class RestaurantActivationCommandHandlerTests
         // Arrange
         var restaurant = new RestaurantEntity(
             "Italian Restaurant",
-            new RestaurantAddress("Tehran", "Tehran", "Valiasr Street"));
+            new RestaurantAddress("Tehran", "Tehran", "Valiasr Street"),
+            null,
+            "1234567890");
 
         restaurant.Deactivate();
 
@@ -84,7 +86,9 @@ public sealed class RestaurantActivationCommandHandlerTests
         // Arrange
         var restaurant = new RestaurantEntity(
             "Italian Restaurant",
-            new RestaurantAddress("Tehran", "Tehran", "Valiasr Street"));
+            new RestaurantAddress("Tehran", "Tehran", "Valiasr Street"),
+            null,
+            "1234567890");
 
         _repositoryMock
             .Setup(repository => repository.GetByIdAsync(

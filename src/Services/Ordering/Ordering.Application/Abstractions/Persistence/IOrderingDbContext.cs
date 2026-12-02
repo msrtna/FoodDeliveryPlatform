@@ -1,10 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Microsoft.EntityFrameworkCore;
+using Ordering.Domain.Entities;
 
-namespace Ordering.Application.Abstractions.Persistence
+namespace Ordering.Application.Abstractions.Persistence;
+
+public interface IOrderingDbContext
 {
-    internal class IOrderingDbContext
-    {
-    }
+    DbSet<Cart> Carts { get; }
+
+    DbSet<Order> Orders { get; }
+
+    Task<int> SaveChangesAsync(
+        CancellationToken cancellationToken = default);
 }

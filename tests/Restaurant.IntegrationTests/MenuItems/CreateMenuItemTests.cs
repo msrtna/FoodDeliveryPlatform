@@ -33,7 +33,8 @@ public sealed class CreateMenuItemTests
                 province = "Tehran",
                 city = "Tehran",
                 streetAddress = "Valiasr Street",
-                postalCode = "1234567890"
+                postalCode = "1234567890",
+                phoneNumber = "02112345678"
             });
 
         Assert.Equal(HttpStatusCode.Created, restaurantResponse.StatusCode);
@@ -117,7 +118,8 @@ public sealed class CreateMenuItemTests
                 province = "Tehran",
                 city = "Tehran",
                 streetAddress = "Valiasr Street",
-                postalCode = "1234567890"
+                postalCode = "1234567890",
+                phoneNumber = "02112345678"
             });
 
         var restaurant = await restaurantResponse.Content
@@ -189,7 +191,8 @@ public sealed class CreateMenuItemTests
                 province = "Tehran",
                 city = "Tehran",
                 streetAddress = "Valiasr Street",
-                postalCode = "1234567890"
+                postalCode = "1234567890",
+                phoneNumber = "02112345678"
             });
 
         var restaurant = await restaurantResponse.Content
@@ -262,7 +265,8 @@ public sealed class CreateMenuItemTests
                 province = "Tehran",
                 city = "Tehran",
                 streetAddress = "Valiasr Street",
-                postalCode = "1234567890"
+                postalCode = "1234567890",
+                phoneNumber = "02112345678"
             });
 
         var restaurant = await restaurantResponse.Content
@@ -348,7 +352,8 @@ public sealed class CreateMenuItemTests
                 province = "Tehran",
                 city = "Tehran",
                 streetAddress = "Valiasr Street",
-                postalCode = "1234567890"
+                postalCode = "1234567890",
+                phoneNumber = "02112345678"
             });
 
         var restaurant = await restaurantResponse.Content
@@ -435,7 +440,8 @@ public sealed class CreateMenuItemTests
                 province = "Tehran",
                 city = "Tehran",
                 streetAddress = "Valiasr Street",
-                postalCode = "1234567890"
+                postalCode = "1234567890",
+                phoneNumber = "02112345678"
             });
 
         var restaurant = await restaurantResponse.Content
@@ -531,7 +537,8 @@ public sealed class CreateMenuItemTests
                 province = "Tehran",
                 city = "Tehran",
                 streetAddress = "Valiasr Street",
-                postalCode = "1234567890"
+                postalCode = "1234567890",
+                phoneNumber = "02112345678"
             });
 
         var restaurant = await restaurantResponse.Content
@@ -615,7 +622,8 @@ public sealed class CreateMenuItemTests
                 province = "Tehran",
                 city = "Tehran",
                 streetAddress = "Valiasr Street",
-                postalCode = "1234567890"
+                postalCode = "1234567890",
+                phoneNumber = "02112345678"
             });
 
         var restaurant = await restaurantResponse.Content

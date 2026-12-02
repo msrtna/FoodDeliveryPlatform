@@ -1,4 +1,5 @@
-﻿using Restaurant.Domain.Common;
+﻿
+using Restaurant.Domain.Common;
 using Restaurant.Domain.Exceptions;
 using Restaurant.Domain.ValueObjects;
 
@@ -15,14 +16,17 @@ public sealed class Restaurant : BaseEntity
 
     public RestaurantAddress Address { get; private set; } = null!;
 
+    public string PhoneNumber { get; private set; } = string.Empty;
+
     public bool IsActive { get; private set; }
 
     public DateTime CreatedAtUtc { get; private set; }
 
     public IReadOnlyCollection<WorkingPeriod> WorkingPeriods =>
         _workingPeriods.AsReadOnly();
+
     public IReadOnlyCollection<MenuCategory> MenuCategories =>
-    _menuCategories.AsReadOnly();
+        _menuCategories.AsReadOnly();
 
     private Restaurant()
     {
@@ -31,23 +35,30 @@ public sealed class Restaurant : BaseEntity
     public Restaurant(
         string name,
         RestaurantAddress address,
-        string? description = null)
+        string? description,
+        string phoneNumber)
     {
         Name = ValidateName(name);
         Description = ValidateDescription(description);
         Address = address ?? throw new ArgumentNullException(nameof(address));
+        PhoneNumber = ValidatePhoneNumber(phoneNumber);
 
         IsActive = true;
         CreatedAtUtc = DateTime.UtcNow;
     }
 
-    public void UpdateInfo(string name, string? description)
+    public void UpdateInfo(
+        string name,
+        string? description,
+        string phoneNumber)
     {
         var validatedName = ValidateName(name);
         var validatedDescription = ValidateDescription(description);
+        var validatedPhoneNumber = ValidatePhoneNumber(phoneNumber);
 
         Name = validatedName;
         Description = validatedDescription;
+        PhoneNumber = validatedPhoneNumber;
     }
 
     public void UpdateAddress(RestaurantAddress address)
@@ -103,17 +114,13 @@ public sealed class Restaurant : BaseEntity
     private static string ValidateName(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
-        {
             throw new DomainException("Restaurant name is required.");
-        }
 
         name = name.Trim();
 
         if (name.Length > 150)
-        {
             throw new DomainException(
                 "Restaurant name cannot exceed 150 characters.");
-        }
 
         return name;
     }
@@ -123,14 +130,26 @@ public sealed class Restaurant : BaseEntity
         description = description?.Trim();
 
         if (description?.Length > 1000)
-        {
             throw new DomainException(
                 "Restaurant description cannot exceed 1000 characters.");
-        }
 
         return string.IsNullOrEmpty(description)
             ? null
             : description;
+    }
+
+    private static string ValidatePhoneNumber(string phoneNumber)
+    {
+        if (string.IsNullOrWhiteSpace(phoneNumber))
+            throw new DomainException("Restaurant phone number is required.");
+
+        phoneNumber = phoneNumber.Trim();
+
+        if (phoneNumber.Length > 30)
+            throw new DomainException(
+                "Restaurant phone number cannot exceed 30 characters.");
+
+        return phoneNumber;
     }
 
     public void AddMenuCategory(MenuCategory category)
@@ -138,10 +157,8 @@ public sealed class Restaurant : BaseEntity
         ArgumentNullException.ThrowIfNull(category);
 
         if (category.RestaurantId != Id)
-        {
             throw new DomainException(
                 "Menu category belongs to a different restaurant.");
-        }
 
         if (_menuCategories.Any(existing =>
             string.Equals(

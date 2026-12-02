@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿
+using MediatR;
 
 namespace Restaurant.Application.Features.Restaurants.Commands;
 
@@ -8,4 +9,5 @@ public sealed record CreateRestaurantCommand(
     string Province,
     string City,
     string StreetAddress,
-    string? PostalCode) : IRequest<Guid>;
+    string? PostalCode,
+    string PhoneNumber) : IRequest<Guid>;

@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿
+using MediatR;
 using Restaurant.Application.Abstractions.Persistence;
 using Restaurant.Domain.Exceptions;
 using Restaurant.Domain.ValueObjects;
@@ -25,9 +26,7 @@ public sealed class UpdateRestaurantCommandHandler
             cancellationToken);
 
         if (restaurant is null)
-        {
             return false;
-        }
 
         var name = request.Name.Trim();
 
@@ -49,7 +48,11 @@ public sealed class UpdateRestaurantCommandHandler
             request.StreetAddress,
             request.PostalCode);
 
-        restaurant.UpdateInfo(name, request.Description);
+        restaurant.UpdateInfo(
+            name,
+            request.Description,
+            request.PhoneNumber);
+
         restaurant.UpdateAddress(address);
 
         await _restaurantRepository.SaveChangesAsync(

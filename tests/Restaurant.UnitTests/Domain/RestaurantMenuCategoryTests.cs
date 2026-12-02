@@ -100,7 +100,9 @@ public sealed class RestaurantMenuCategoryTests
             new RestaurantAddress(
                 "Tehran",
                 "Tehran",
-                "Valiasr Street"));
+                "Valiasr Street"),
+            null,
+            "1234567890");
     }
 
     private static MenuCategory CreateCategory(

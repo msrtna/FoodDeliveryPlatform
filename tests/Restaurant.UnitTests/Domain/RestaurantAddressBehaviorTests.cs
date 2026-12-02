@@ -17,7 +17,9 @@ public sealed class RestaurantAddressIntegrationTests
         // Act
         var restaurant = new RestaurantEntity(
             "Test Restaurant",
-            address);
+            address,
+            null,
+            "1234567890");
 
         // Assert
         Assert.Equal(address, restaurant.Address);
@@ -39,7 +41,9 @@ public sealed class RestaurantAddressIntegrationTests
 
         var restaurant = new RestaurantEntity(
             "Test Restaurant",
-            originalAddress);
+            originalAddress,
+            null,
+            "1234567890");
 
         // Act
         restaurant.UpdateAddress(newAddress);
@@ -59,7 +63,9 @@ public sealed class RestaurantAddressIntegrationTests
 
         var restaurant = new RestaurantEntity(
             "Test Restaurant",
-            originalAddress);
+            originalAddress,
+            null,
+            "1234567890");
 
         // Act
         var action = () => restaurant.UpdateAddress(null!);

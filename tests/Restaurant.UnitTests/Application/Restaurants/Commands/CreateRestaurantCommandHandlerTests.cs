@@ -30,6 +30,7 @@ public sealed class CreateRestaurantCommandHandlerTests
             "Tehran",
             "Tehran",
             "Valiasr Street",
+            "1234567890",
             "1234567890");
 
         _repositoryMock
@@ -86,7 +87,8 @@ public sealed class CreateRestaurantCommandHandlerTests
             "Tehran",
             "Tehran",
             "Valiasr Street",
-            null);
+            null,
+            "1234567890");
 
         _repositoryMock
             .Setup(repository => repository.ExistsByNameAsync(
@@ -125,7 +127,8 @@ public sealed class CreateRestaurantCommandHandlerTests
             "",
             "Tehran",
             "Valiasr Street",
-            null);
+            null,
+            "1234567890");
 
         _repositoryMock
             .Setup(repository => repository.ExistsByNameAsync(

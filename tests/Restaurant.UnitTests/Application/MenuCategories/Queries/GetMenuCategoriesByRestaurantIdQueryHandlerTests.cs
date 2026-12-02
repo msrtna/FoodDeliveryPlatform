@@ -11,6 +11,8 @@ public sealed class GetMenuCategoriesByRestaurantIdQueryHandlerTests
 {
     private readonly Mock<IRestaurantRepository> _restaurantRepositoryMock = new();
     private readonly Mock<IMenuCategoryRepository> _menuCategoryRepositoryMock = new();
+    private const string ValidPhoneNumber = "02112345678";
+
 
     [Fact]
     public async Task Handle_WhenRestaurantExists_ReturnsItsMenuCategories()
@@ -150,7 +152,9 @@ public sealed class GetMenuCategoriesByRestaurantIdQueryHandlerTests
             new RestaurantAddress(
                 "Tehran",
                 "Tehran",
-                "Valiasr Street"));
+                "Valiasr Street"),
+            null,
+            ValidPhoneNumber);
     }
 
     private GetMenuCategoriesByRestaurantIdQueryHandler CreateHandler()

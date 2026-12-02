@@ -32,7 +32,7 @@ public sealed class GetRestaurantByIdQueryHandlerTests
                 "Tehran",
                 "Valiasr Street",
                 "1234567890"),
-            "Authentic Italian food");
+            "Authentic Italian food", "1234567890");
 
         _repositoryMock
             .Setup(repository => repository.GetByIdAsync(

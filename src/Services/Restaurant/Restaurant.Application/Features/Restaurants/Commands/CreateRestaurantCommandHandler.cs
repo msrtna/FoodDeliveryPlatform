@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿
+using MediatR;
 using Restaurant.Application.Abstractions.Persistence;
 using Restaurant.Domain.Exceptions;
 using Restaurant.Domain.ValueObjects;
@@ -39,7 +40,8 @@ public sealed class CreateRestaurantCommandHandler
         var restaurant = new Domain.Entities.Restaurant(
             name,
             address,
-            request.Description);
+            request.Description,
+            request.PhoneNumber);
 
         await _restaurantRepository.AddAsync(
             restaurant,

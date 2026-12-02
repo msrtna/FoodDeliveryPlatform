@@ -29,7 +29,8 @@ public sealed class WorkingPeriodsTests
                 province = "Tehran",
                 city = "Tehran",
                 streetAddress = "Valiasr Street",
-                postalCode = "1234567890"
+                postalCode = "1234567890",
+                phoneNumber = "02112345678"
             });
 
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
@@ -98,7 +99,8 @@ public sealed class WorkingPeriodsTests
                 province = "Tehran",
                 city = "Tehran",
                 streetAddress = "Valiasr Street",
-                postalCode = "1234567890"
+                postalCode = "1234567890",
+                phoneNumber = "02112345678"
             });
 
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);

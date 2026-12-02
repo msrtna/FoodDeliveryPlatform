@@ -11,6 +11,7 @@ namespace Restaurant.UnitTests.Application.MenuCategories.Commands;
 public sealed class CreateMenuCategoryCommandHandlerTests
 {
     private readonly Mock<IRestaurantRepository> _repositoryMock = new();
+    private const string ValidPhoneNumber = "02112345678";
 
     [Fact]
     public async Task Handle_WhenRestaurantExists_CreatesMenuCategory()
@@ -124,7 +125,9 @@ public sealed class CreateMenuCategoryCommandHandlerTests
             new RestaurantAddress(
                 "Tehran",
                 "Tehran",
-                "Valiasr Street"));
+                "Valiasr Street"),
+            null,
+            ValidPhoneNumber);
     }
 
     private CreateMenuCategoryCommandHandler CreateHandler()

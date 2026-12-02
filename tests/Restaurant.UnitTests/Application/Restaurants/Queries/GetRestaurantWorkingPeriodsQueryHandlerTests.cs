@@ -19,7 +19,9 @@ public sealed class GetRestaurantWorkingPeriodsQueryHandlerTests
             new RestaurantAddress(
                 "Tehran",
                 "Tehran",
-                "Valiasr Street"));
+                "Valiasr Street"),
+            null,
+            "1234567890");
 
         restaurant.UpdateWorkingPeriods(
         [
@@ -113,7 +115,9 @@ public sealed class GetRestaurantWorkingPeriodsQueryHandlerTests
             new RestaurantAddress(
                 "Tehran",
                 "Tehran",
-                "Valiasr Street"));
+                "Valiasr Street"),
+            null,
+            "1234567890");
 
         _repositoryMock
             .Setup(repository => repository.GetByIdAsync(

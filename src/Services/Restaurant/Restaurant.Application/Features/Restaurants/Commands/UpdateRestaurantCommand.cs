@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿
+using MediatR;
 
 namespace Restaurant.Application.Features.Restaurants.Commands;
 
@@ -9,4 +10,5 @@ public sealed record UpdateRestaurantCommand(
     string Province,
     string City,
     string StreetAddress,
-    string? PostalCode) : IRequest<bool>;
+    string? PostalCode,
+    string PhoneNumber) : IRequest<bool>;

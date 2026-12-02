@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿
+using MediatR;
 using Restaurant.Application.Abstractions.Persistence;
 using Restaurant.Application.DTOs.Common;
 using Restaurant.Application.DTOs.Restaurants;
@@ -50,6 +51,7 @@ public sealed class GetRestaurantsQueryHandler
                 restaurant.Address.City,
                 restaurant.Address.StreetAddress,
                 restaurant.Address.PostalCode,
+                restaurant.PhoneNumber,
                 restaurant.IsActive,
                 restaurant.CreatedAtUtc))
             .ToList();

@@ -9,5 +9,6 @@ public sealed record RestaurantDto(
     string City,
     string StreetAddress,
     string? PostalCode,
+    string PhoneNumber,
     bool IsActive,
     DateTime CreatedAtUtc);

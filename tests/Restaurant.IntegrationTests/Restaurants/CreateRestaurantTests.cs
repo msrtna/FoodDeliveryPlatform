@@ -32,7 +32,8 @@ public sealed class CreateRestaurantTests
             Province = "Tehran",
             City = "Tehran",
             StreetAddress = "Valiasr Street",
-            PostalCode = "1234567890"
+            PostalCode = "1234567890",
+            phoneNumber = "02112345678"
         };
 
         // Act
@@ -87,7 +88,8 @@ public sealed class CreateRestaurantTests
             Province = "Tehran",
             City = "Tehran",
             StreetAddress = "Valiasr Street",
-            PostalCode = "1234567890"
+            PostalCode = "1234567890",
+            phoneNumber = "02112345678"
         };
 
         var createResponse = await _client.PostAsJsonAsync(
@@ -149,7 +151,8 @@ public sealed class CreateRestaurantTests
             Province = "Tehran",
             City = "Tehran",
             StreetAddress = "Original Street",
-            PostalCode = "1234567890"
+            PostalCode = "1234567890",
+            phoneNumber = "02112345678"
         };
 
         var createResponse = await _client.PostAsJsonAsync(
@@ -173,7 +176,8 @@ public sealed class CreateRestaurantTests
             Province = "Isfahan",
             City = "Isfahan",
             StreetAddress = "Updated Street",
-            PostalCode = "9876543210"
+            PostalCode = "9876543210",
+            phoneNumber = "02112345678"
         };
 
         // Act
@@ -211,7 +215,8 @@ public sealed class CreateRestaurantTests
                 Province = "Tehran",
                 City = "Tehran",
                 StreetAddress = "Test Street",
-                PostalCode = "1234567890"
+                PostalCode = "1234567890",
+                phoneNumber = "02112345678"
             });
 
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
@@ -254,7 +259,8 @@ public sealed class CreateRestaurantTests
                 Province = "Tehran",
                 City = "Tehran",
                 StreetAddress = "Test Street",
-                PostalCode = "1234567890"
+                PostalCode = "1234567890",
+                phoneNumber = "02112345678"
             });
 
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
