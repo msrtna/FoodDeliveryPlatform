@@ -1,3 +1,4 @@
+
 using Ordering.Application;
 using Ordering.Application.Options;
 using Ordering.Infrastructure;
@@ -19,6 +20,20 @@ builder.Services
     .Validate(
         options => options.RestaurantResponseTimeoutMinutes > 0,
         "Restaurant response timeout must be greater than zero.");
+
+builder.Services
+    .AddOptions<RestaurantServiceOptions>()
+    .Bind(builder.Configuration.GetSection(
+        RestaurantServiceOptions.SectionName))
+    .ValidateOnStart()
+    .Validate(
+        options => Uri.TryCreate(
+            options.BaseUrl,
+            UriKind.Absolute,
+            out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp
+                || uri.Scheme == Uri.UriSchemeHttps),
+        "Restaurant service BaseUrl must be a valid absolute URL.");
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

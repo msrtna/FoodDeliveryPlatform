@@ -1,4 +1,6 @@
 ﻿
+using System.Net;
+using System.Text;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -8,7 +10,9 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Ordering.Application.Abstractions.Persistence;
+using Ordering.Application.Abstractions.Restaurants;
 using Ordering.Infrastructure.Persistence;
+using Ordering.Infrastructure.Services.Restaurants;
 
 namespace Ordering.IntegrationTests.Infrastructure;
 
@@ -39,6 +43,19 @@ public sealed class CustomWebApplicationFactory
 
             services.AddScoped<IOrderingDbContext>(
                 provider => provider.GetRequiredService<OrderingDbContext>());
+
+            services.RemoveAll<IRestaurantService>();
+
+            services.AddHttpClient<
+                    IRestaurantService,
+                    RestaurantServiceClient>()
+                .ConfigureHttpClient(client =>
+                {
+                    client.BaseAddress =
+                        new Uri("https://restaurant.test/");
+                })
+                .ConfigurePrimaryHttpMessageHandler(
+                    () => new FakeRestaurantApiHandler());
         });
     }
 
@@ -50,5 +67,63 @@ public sealed class CustomWebApplicationFactory
         }
 
         base.Dispose(disposing);
+    }
+
+    private sealed class FakeRestaurantApiHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var path = request.RequestUri!.AbsolutePath;
+
+            if (path.StartsWith(
+                "/api/restaurants/",
+                StringComparison.OrdinalIgnoreCase)
+                && path.Contains("/menu-categories/"))
+            {
+                return Task.FromResult(CreateResponse(
+                    """
+                    {
+                        "id": "11111111-1111-1111-1111-111111111111",
+                        "menuCategoryId": "22222222-2222-2222-2222-222222222222",
+                        "name": "Test Menu Item",
+                        "price": 15.50,
+                        "isAvailable": true
+                    }
+                    """));
+            }
+
+            if (path.StartsWith(
+                "/api/restaurants/",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return Task.FromResult(CreateResponse(
+                    """
+                    {
+                        "id": "33333333-3333-3333-3333-333333333333",
+                        "name": "Test Restaurant",
+                        "phoneNumber": "09123456789",
+                        "isActive": true
+                    }
+                    """));
+            }
+
+            return Task.FromResult(
+                new HttpResponseMessage(HttpStatusCode.NotFound));
+        }
+
+        private static HttpResponseMessage CreateResponse(string json)
+        {
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    json,
+                    Encoding.UTF8,
+                    "application/json")
+            };
+        }
     }
 }
