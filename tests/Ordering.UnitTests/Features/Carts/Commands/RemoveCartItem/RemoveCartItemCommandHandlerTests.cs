@@ -119,6 +119,11 @@ public sealed class RemoveCartItemCommandHandlerTests
         : ICurrentUserService
     {
         public Guid UserId => userId;
+        public Task<string> GetPhoneNumberAsync(
+    CancellationToken cancellationToken)
+        {
+            return Task.FromResult("+353851234567");
+        }
     }
 
 

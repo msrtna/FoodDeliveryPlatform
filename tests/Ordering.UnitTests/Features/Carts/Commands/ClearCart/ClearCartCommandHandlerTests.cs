@@ -91,6 +91,11 @@ public sealed class ClearCartCommandHandlerTests
         : ICurrentUserService
     {
         public Guid UserId => userId;
+        public Task<string> GetPhoneNumberAsync(
+        CancellationToken cancellationToken)
+            {
+                return Task.FromResult("+353851234567");
+            }
     }
 
     private sealed class TestOrderingDbContext(

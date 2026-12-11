@@ -35,6 +35,16 @@ builder.Services
         "Restaurant service BaseUrl must be a valid absolute URL.");
 
 builder.Services
+    .AddOptions<IdentityServiceOptions>()
+    .Bind(builder.Configuration.GetSection(IdentityServiceOptions.SectionName))
+    .ValidateOnStart()
+    .Validate(options =>
+        Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttp
+            || uri.Scheme == Uri.UriSchemeHttps),
+        "Identity service BaseUrl must be a valid absolute URL.");
+
+builder.Services
     .AddOptions<JwtOptions>()
     .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
     .ValidateDataAnnotations()

@@ -120,5 +120,10 @@ public sealed class UpdateCartItemQuantityCommandHandlerTests : IDisposable
     private sealed class FakeCurrentUserService : ICurrentUserService
     {
         public Guid UserId { get; } = Guid.NewGuid();
+        public Task<string> GetPhoneNumberAsync(
+    CancellationToken cancellationToken)
+        {
+            return Task.FromResult("+353851234567");
+        }
     }
 }

@@ -340,6 +340,12 @@ public sealed class AddItemToCartCommandHandlerTests
     private sealed class FakeCurrentUserService : ICurrentUserService
     {
         public Guid UserId => CustomerId;
+
+        public Task<string> GetPhoneNumberAsync(
+            CancellationToken cancellationToken)
+        {
+            return Task.FromResult("+353851234567");
+        }
     }
 
     private sealed class FakeRestaurantService : IRestaurantService

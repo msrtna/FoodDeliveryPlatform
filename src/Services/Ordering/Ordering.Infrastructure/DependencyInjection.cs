@@ -28,7 +28,16 @@ public static class DependencyInjection
 
         services.AddHttpContextAccessor();
 
-        services.AddScoped<ICurrentUserService, CurrentUserService>();
+        services.AddHttpClient<ICurrentUserService, CurrentUserService>(
+            (serviceProvider, client) =>
+            {
+                var options = serviceProvider
+                    .GetRequiredService<IOptions<IdentityServiceOptions>>()
+                    .Value;
+
+                client.BaseAddress = new Uri(options.BaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
 
         services.AddHttpClient<IRestaurantService, RestaurantServiceClient>(
             (serviceProvider, client) =>
