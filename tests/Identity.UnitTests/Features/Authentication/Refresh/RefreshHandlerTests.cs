@@ -226,10 +226,11 @@ public sealed class RefreshHandlerTests
 
         var user = new AuthenticatedUser(
             "user-123",
-            "John",
-            "Doe",
-            "john@example.com",
-            new[] { "Customer" });
+            "Mohammad",
+            "Moradi",
+            "mohammad@example.com",
+            "+353851234567",
+            ["Customer"]);
 
         var accessToken = new AccessTokenResult(
             "new-access-token",

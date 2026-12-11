@@ -1,4 +1,4 @@
-﻿using Identity.Application.Abstractions.Identity;
+﻿
 using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
@@ -41,6 +41,8 @@ public class IdentityServiceTests
     public async Task RegisterAsync_WhenCreationSucceeds_ShouldReturnSuccess()
     {
         // Arrange
+        const string phoneNumber = "+353851234567";
+
         var user = new ApplicationUser
         {
             Id = "user-123",
@@ -62,6 +64,7 @@ public class IdentityServiceTests
         var result = await _sut.RegisterAsync(
             "Mohammad",
             "Moradi",
+            phoneNumber,
             "mohammad@example.com",
             "Password123!",
             CancellationToken.None);
@@ -76,6 +79,7 @@ public class IdentityServiceTests
                 It.Is<ApplicationUser>(createdUser =>
                     createdUser.FirstName == "Mohammad" &&
                     createdUser.LastName == "Moradi" &&
+                    createdUser.PhoneNumber == phoneNumber &&
                     createdUser.Email == "mohammad@example.com" &&
                     createdUser.UserName == "mohammad@example.com" &&
                     createdUser.IsActive),
@@ -103,6 +107,7 @@ public class IdentityServiceTests
         var result = await _sut.RegisterAsync(
             "Mohammad",
             "Moradi",
+            "+353851234567",
             "mohammad@example.com",
             "Password123!",
             CancellationToken.None);
@@ -110,6 +115,7 @@ public class IdentityServiceTests
         // Assert
         Assert.False(result.Succeeded);
         Assert.Null(result.UserId);
+
         var error = Assert.Single(result.Errors);
         Assert.Equal("DuplicateEmail", error.Code);
         Assert.Equal("Email is already registered.", error.Description);
@@ -176,12 +182,15 @@ public class IdentityServiceTests
     public async Task AuthenticateAsync_WhenCredentialsAreValid_ShouldReturnUserAndRoles()
     {
         // Arrange
+        const string phoneNumber = "+353851234567";
+
         var user = new ApplicationUser
         {
             Id = "user-123",
             FirstName = "Mohammad",
             LastName = "Moradi",
             Email = "mohammad@example.com",
+            PhoneNumber = phoneNumber,
             IsActive = true
         };
 
@@ -209,6 +218,7 @@ public class IdentityServiceTests
         Assert.Equal("Mohammad", result.FirstName);
         Assert.Equal("Moradi", result.LastName);
         Assert.Equal("mohammad@example.com", result.Email);
+        Assert.Equal(phoneNumber, result.PhoneNumber);
         Assert.Contains("Customer", result.Roles);
     }
 
@@ -216,12 +226,15 @@ public class IdentityServiceTests
     public async Task GetByIdAsync_WhenUserExistsAndIsActive_ReturnsAuthenticatedUser()
     {
         // Arrange
+        const string phoneNumber = "+353851234567";
+
         var user = new ApplicationUser
         {
             Id = "user-123",
             FirstName = "John",
             LastName = "Doe",
             Email = "john@example.com",
+            PhoneNumber = phoneNumber,
             IsActive = true
         };
 
@@ -233,10 +246,8 @@ public class IdentityServiceTests
             .Setup(x => x.GetRolesAsync(user))
             .ReturnsAsync(new List<string> { "Customer" });
 
-        var service = new IdentityService(_userManagerMock.Object);
-
         // Act
-        var result = await service.GetByIdAsync(
+        var result = await _sut.GetByIdAsync(
             user.Id,
             CancellationToken.None);
 
@@ -246,6 +257,7 @@ public class IdentityServiceTests
         Assert.Equal("John", result.FirstName);
         Assert.Equal("Doe", result.LastName);
         Assert.Equal("john@example.com", result.Email);
+        Assert.Equal(phoneNumber, result.PhoneNumber);
         Assert.Contains("Customer", result.Roles);
     }
 
@@ -257,10 +269,8 @@ public class IdentityServiceTests
             .Setup(x => x.FindByIdAsync("unknown-user"))
             .ReturnsAsync((ApplicationUser?)null);
 
-        var service = new IdentityService(_userManagerMock.Object);
-
         // Act
-        var result = await service.GetByIdAsync(
+        var result = await _sut.GetByIdAsync(
             "unknown-user",
             CancellationToken.None);
 

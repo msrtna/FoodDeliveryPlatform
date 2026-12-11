@@ -35,6 +35,7 @@ public class JwtTokenServiceTests
             FirstName: "Mohammad",
             LastName: "Moradi",
             Email: "mohammad@example.com",
+            PhoneNumber: "+353851234567",
             Roles: ["Customer", "RestaurantOwner"]);
     }
 
@@ -117,5 +118,23 @@ public class JwtTokenServiceTests
             result.ExpiresAtUtc,
             expectedExpiration.AddSeconds(-1),
             expectedExpiration.AddSeconds(1));
+    }
+
+    [Fact]
+    public void GenerateAccessToken_ShouldNotContainPhoneNumberClaim()
+    {
+        // Arrange
+        var sut = CreateSut();
+
+        // Act
+        var result = sut.GenerateAccessToken(CreateUser());
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(result.Token);
+
+        // Assert
+        Assert.DoesNotContain(
+            jwt.Claims,
+            claim => claim.Type == ClaimTypes.MobilePhone
+                || claim.Type == "phone_number"
+                || claim.Type == "phone");
     }
 }

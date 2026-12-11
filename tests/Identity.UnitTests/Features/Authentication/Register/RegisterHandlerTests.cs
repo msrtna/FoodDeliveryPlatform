@@ -1,4 +1,5 @@
-﻿using Identity.Application.Abstractions.Identity;
+﻿
+using Identity.Application.Abstractions.Identity;
 using Identity.Application.Features.Authentication.Register;
 using Moq;
 
@@ -22,6 +23,7 @@ public class RegisterHandlerTests
         var command = new RegisterCommand(
             "Mohammad",
             "Moradi",
+            "+353851234567",
             "mohammad@example.com",
             "Password123!");
 
@@ -31,6 +33,7 @@ public class RegisterHandlerTests
             .Setup(service => service.RegisterAsync(
                 command.FirstName,
                 command.LastName,
+                command.PhoneNumber,
                 command.Email,
                 command.Password,
                 It.IsAny<CancellationToken>()))
@@ -50,6 +53,7 @@ public class RegisterHandlerTests
             service => service.RegisterAsync(
                 command.FirstName,
                 command.LastName,
+                command.PhoneNumber,
                 command.Email,
                 command.Password,
                 CancellationToken.None),
@@ -63,6 +67,7 @@ public class RegisterHandlerTests
         var command = new RegisterCommand(
             "Mohammad",
             "Moradi",
+            "+353851234567",
             "mohammad@example.com",
             "Password123!");
 
@@ -75,6 +80,7 @@ public class RegisterHandlerTests
 
         _identityServiceMock
             .Setup(service => service.RegisterAsync(
+                It.IsAny<string>(),
                 It.IsAny<string>(),
                 It.IsAny<string>(),
                 It.IsAny<string>(),
@@ -93,5 +99,15 @@ public class RegisterHandlerTests
 
         var error = Assert.Single(result.Errors);
         Assert.Equal("DuplicateEmail", error.Code);
+
+        _identityServiceMock.Verify(
+            service => service.RegisterAsync(
+                command.FirstName,
+                command.LastName,
+                command.PhoneNumber,
+                command.Email,
+                command.Password,
+                CancellationToken.None),
+            Times.Once);
     }
 }

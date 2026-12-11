@@ -43,6 +43,7 @@ public sealed class AccountAuthenticationTests
             {
                 FirstName = "John",
                 LastName = "Doe",
+                PhoneNumber = "+353851234567",
                 Email = email,
                 Password = password
             });
@@ -96,6 +97,7 @@ public sealed class AccountAuthenticationTests
             {
                 FirstName = "John",
                 LastName = "Doe",
+                PhoneNumber = "+353851234567",
                 Email = email,
                 Password = password
             });
@@ -187,6 +189,7 @@ public sealed class AccountAuthenticationTests
             {
                 FirstName = "John",
                 LastName = "Doe",
+                PhoneNumber = "+353851234567",
                 Email = email,
                 Password = password
             });
@@ -243,6 +246,7 @@ public sealed class AccountAuthenticationTests
             {
                 FirstName = "John",
                 LastName = "Doe",
+                PhoneNumber = "+353851234567",
                 Email = "john.email@example.com",
                 Password = "Password123!"
             });
@@ -334,6 +338,7 @@ public sealed class AccountAuthenticationTests
             {
                 FirstName = "John",
                 LastName = "Doe",
+                PhoneNumber = "+353851234567",
                 Email = "john.invalidpassword@example.com",
                 Password = "Password123!"
             });
@@ -392,6 +397,7 @@ public sealed class AccountAuthenticationTests
             {
                 FirstName = "John",
                 LastName = "Doe",
+                PhoneNumber = "+353851234567",
                 Email = "john.duplicate@example.com",
                 Password = "Password123!"
             });
@@ -404,6 +410,7 @@ public sealed class AccountAuthenticationTests
             {
                 FirstName = "Jane",
                 LastName = "Smith",
+                PhoneNumber = "+353851234567",
                 Email = "jane.duplicate@example.com",
                 Password = "Password123!"
             });

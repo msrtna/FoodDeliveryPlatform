@@ -1,4 +1,5 @@
-﻿using Identity.Application.Abstractions.Identity;
+﻿
+using Identity.Application.Abstractions.Identity;
 
 namespace Identity.Application.Features.Authentication.Register;
 
@@ -18,6 +19,7 @@ public sealed class RegisterHandler
         return _identityService.RegisterAsync(
             command.FirstName,
             command.LastName,
+            command.PhoneNumber,
             command.Email,
             command.Password,
             cancellationToken);

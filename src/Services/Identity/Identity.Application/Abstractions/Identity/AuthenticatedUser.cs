@@ -5,4 +5,5 @@ public sealed record AuthenticatedUser(
     string FirstName,
     string LastName,
     string Email,
+    string PhoneNumber,
     IReadOnlyCollection<string> Roles);

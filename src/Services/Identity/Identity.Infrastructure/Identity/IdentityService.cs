@@ -1,4 +1,5 @@
-﻿using Identity.Application.Abstractions.Identity;
+﻿
+using Identity.Application.Abstractions.Identity;
 using Microsoft.AspNetCore.Identity;
 
 namespace Identity.Infrastructure.Identity;
@@ -15,6 +16,7 @@ public sealed class IdentityService : IIdentityService
     public async Task<IdentityOperationResult> RegisterAsync(
         string firstName,
         string lastName,
+        string phoneNumber,
         string email,
         string password,
         CancellationToken cancellationToken)
@@ -27,6 +29,7 @@ public sealed class IdentityService : IIdentityService
         {
             FirstName = firstName.Trim(),
             LastName = lastName.Trim(),
+            PhoneNumber = phoneNumber.Trim(),
             Email = normalizedEmail,
             UserName = normalizedEmail,
             IsActive = true,
@@ -123,35 +126,11 @@ public sealed class IdentityService : IIdentityService
         return IdentityOperationResult.Success(user.Id);
     }
 
-    private static IdentityOperationResult CreateFailureResult(
-        IdentityResult result)
-    {
-        var errors = result.Errors
-            .Select(error => new IdentityOperationError(
-                error.Code,
-                error.Description))
-            .ToArray();
-
-        return IdentityOperationResult.Failure(errors);
-    }
-
-    private static AuthenticatedUser MapToAuthenticatedUser(
-        ApplicationUser user,
-        IList<string> roles)
-    {
-        return new AuthenticatedUser(
-            user.Id,
-            user.FirstName,
-            user.LastName,
-            user.Email ?? string.Empty,
-            roles.ToArray());
-    }
-
     public async Task<IdentityOperationResult> ChangeEmailAsync(
-    string userId,
-    string newEmail,
-    string currentPassword,
-    CancellationToken cancellationToken)
+        string userId,
+        string newEmail,
+        string currentPassword,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -162,9 +141,9 @@ public sealed class IdentityService : IIdentityService
             return IdentityOperationResult.Failure(
                 new[]
                 {
-                new IdentityOperationError(
-                    "UserNotFound",
-                    "The user was not found.")
+                    new IdentityOperationError(
+                        "UserNotFound",
+                        "The user was not found.")
                 });
         }
 
@@ -177,9 +156,9 @@ public sealed class IdentityService : IIdentityService
             return IdentityOperationResult.Failure(
                 new[]
                 {
-                new IdentityOperationError(
-                    "InvalidCurrentPassword",
-                    "The current password is incorrect.")
+                    new IdentityOperationError(
+                        "InvalidCurrentPassword",
+                        "The current password is incorrect.")
                 });
         }
 
@@ -201,9 +180,9 @@ public sealed class IdentityService : IIdentityService
             return IdentityOperationResult.Failure(
                 new[]
                 {
-                new IdentityOperationError(
-                    "DuplicateEmail",
-                    "This email address is already registered.")
+                    new IdentityOperationError(
+                        "DuplicateEmail",
+                        "This email address is already registered.")
                 });
         }
 
@@ -218,5 +197,30 @@ public sealed class IdentityService : IIdentityService
         }
 
         return IdentityOperationResult.Success(user.Id);
+    }
+
+    private static IdentityOperationResult CreateFailureResult(
+        IdentityResult result)
+    {
+        var errors = result.Errors
+            .Select(error => new IdentityOperationError(
+                error.Code,
+                error.Description))
+            .ToArray();
+
+        return IdentityOperationResult.Failure(errors);
+    }
+
+    private static AuthenticatedUser MapToAuthenticatedUser(
+        ApplicationUser user,
+        IList<string> roles)
+    {
+        return new AuthenticatedUser(
+            user.Id,
+            user.FirstName,
+            user.LastName,
+            user.Email ?? string.Empty,
+            user.PhoneNumber ?? string.Empty,
+            roles.ToArray());
     }
 }

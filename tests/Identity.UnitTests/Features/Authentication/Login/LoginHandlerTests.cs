@@ -55,6 +55,7 @@ public class LoginHandlerTests
             "Mohammad",
             "Moradi",
             "mohammad@example.com",
+            "+353851234567",
             ["Customer"]);
 
         var accessToken = new AccessTokenResult(

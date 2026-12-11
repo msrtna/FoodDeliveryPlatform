@@ -120,6 +120,7 @@ public sealed class RefreshTokenIntegrationTests
             {
                 FirstName = "John",
                 LastName = "Doe",
+                PhoneNumber = "+353851234567",
                 Email = email,
                 Password = password
             });

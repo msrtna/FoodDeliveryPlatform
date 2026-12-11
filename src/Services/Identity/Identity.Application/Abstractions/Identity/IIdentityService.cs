@@ -1,10 +1,12 @@
-﻿namespace Identity.Application.Abstractions.Identity;
+﻿
+namespace Identity.Application.Abstractions.Identity;
 
 public interface IIdentityService
 {
     Task<IdentityOperationResult> RegisterAsync(
         string firstName,
         string lastName,
+        string phoneNumber,
         string email,
         string password,
         CancellationToken cancellationToken);
@@ -25,8 +27,8 @@ public interface IIdentityService
         CancellationToken cancellationToken);
 
     Task<IdentityOperationResult> ChangeEmailAsync(
-    string userId,
-    string newEmail,
-    string currentPassword,
-    CancellationToken cancellationToken);
+        string userId,
+        string newEmail,
+        string currentPassword,
+        CancellationToken cancellationToken);
 }

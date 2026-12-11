@@ -1,4 +1,5 @@
-﻿using Identity.Application.Abstractions.Identity;
+﻿
+using Identity.Application.Abstractions.Identity;
 
 namespace Identity.UnitTests.Abstractions.Identity;
 
@@ -12,6 +13,7 @@ public class AuthenticatedUserTests
         const string firstName = "Mohammad";
         const string lastName = "Moradi";
         const string email = "mohammad@example.com";
+        const string phoneNumber = "+353851234567";
 
         var roles = new List<string>
         {
@@ -25,6 +27,7 @@ public class AuthenticatedUserTests
             firstName,
             lastName,
             email,
+            phoneNumber,
             roles);
 
         // Assert
@@ -32,6 +35,7 @@ public class AuthenticatedUserTests
         Assert.Equal(firstName, user.FirstName);
         Assert.Equal(lastName, user.LastName);
         Assert.Equal(email, user.Email);
+        Assert.Equal(phoneNumber, user.PhoneNumber);
         Assert.Equal(roles, user.Roles);
         Assert.Equal(2, user.Roles.Count);
     }

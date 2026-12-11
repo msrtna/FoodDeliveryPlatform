@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿
+using FluentValidation;
 
 namespace Identity.Application.Features.Authentication.Register;
 
@@ -18,6 +19,12 @@ public sealed class RegisterCommandValidator
             .WithMessage("Last name is required.")
             .MaximumLength(100)
             .WithMessage("Last name cannot exceed 100 characters.");
+
+        RuleFor(command => command.PhoneNumber)
+            .NotEmpty()
+            .WithMessage("Phone number is required.")
+            .MaximumLength(30)
+            .WithMessage("Phone number cannot exceed 30 characters.");
 
         RuleFor(command => command.Email)
             .NotEmpty()
