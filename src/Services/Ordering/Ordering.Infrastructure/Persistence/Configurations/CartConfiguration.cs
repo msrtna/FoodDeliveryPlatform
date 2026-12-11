@@ -34,6 +34,10 @@ public sealed class CartConfiguration : IEntityTypeConfiguration<Cart>
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
 
+        builder.Navigation(cart => cart.Items)
+            .HasField("_items")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
         builder.Ignore(cart => cart.Subtotal);
         builder.Ignore(cart => cart.TotalItems);
     }

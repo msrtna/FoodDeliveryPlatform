@@ -13,6 +13,9 @@ public sealed class CartItemConfiguration : IEntityTypeConfiguration<CartItem>
 
         builder.HasKey(item => item.Id);
 
+        builder.Property(item => item.Id)
+            .ValueGeneratedNever();
+
         builder.Property(item => item.MenuItemName)
             .IsRequired()
             .HasMaxLength(200);

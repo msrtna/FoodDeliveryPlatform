@@ -1,6 +1,9 @@
 ﻿
 using System.Net;
+using System.Security.Claims;
 using System.Text;
+using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -9,6 +12,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Ordering.Application.Abstractions.Persistence;
 using Ordering.Application.Abstractions.Restaurants;
 using Ordering.Infrastructure.Persistence;
@@ -19,6 +24,10 @@ namespace Ordering.IntegrationTests.Infrastructure;
 public sealed class CustomWebApplicationFactory
     : WebApplicationFactory<Program>
 {
+    public const string TestAuthenticationScheme = "Test";
+    public static readonly Guid TestUserId =
+        Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+
     private readonly SqliteConnection _connection =
         new("Data Source=:memory:");
 
@@ -31,6 +40,21 @@ public sealed class CustomWebApplicationFactory
     {
         builder.ConfigureTestServices(services =>
         {
+            services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme =
+                    TestAuthenticationScheme;
+
+                options.DefaultChallengeScheme =
+                    TestAuthenticationScheme;
+
+                options.DefaultScheme =
+                    TestAuthenticationScheme;
+            })
+            .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(
+                TestAuthenticationScheme,
+                _ => { });
+
             services.RemoveAll<
                 IDbContextOptionsConfiguration<OrderingDbContext>>();
 
@@ -67,6 +91,45 @@ public sealed class CustomWebApplicationFactory
         }
 
         base.Dispose(disposing);
+    }
+
+    private sealed class TestAuthenticationHandler
+        : AuthenticationHandler<AuthenticationSchemeOptions>
+    {
+        public TestAuthenticationHandler(
+            IOptionsMonitor<AuthenticationSchemeOptions> options,
+            ILoggerFactory logger,
+            UrlEncoder encoder)
+            : base(options, logger, encoder)
+        {
+        }
+
+        protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+        {
+            var claims = new[]
+            {
+                new Claim(
+                    ClaimTypes.NameIdentifier,
+                    TestUserId.ToString()),
+
+                new Claim(
+                    "sub",
+                    TestUserId.ToString())
+            };
+
+            var identity = new ClaimsIdentity(
+                claims,
+                TestAuthenticationScheme);
+
+            var principal = new ClaimsPrincipal(identity);
+
+            var ticket = new AuthenticationTicket(
+                principal,
+                TestAuthenticationScheme);
+
+            return Task.FromResult(
+                AuthenticateResult.Success(ticket));
+        }
     }
 
     private sealed class FakeRestaurantApiHandler : HttpMessageHandler

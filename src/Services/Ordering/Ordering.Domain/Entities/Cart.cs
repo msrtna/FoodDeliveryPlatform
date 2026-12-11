@@ -106,4 +106,19 @@ public sealed class Cart
         _items.Clear();
         UpdatedAtUtc = DateTime.UtcNow;
     }
+
+    public void ReplaceRestaurant(Guid restaurantId)
+    {
+        if (restaurantId == Guid.Empty)
+            throw new ArgumentException(
+                "Restaurant ID cannot be empty.",
+                nameof(restaurantId));
+
+        if (RestaurantId == restaurantId)
+            return;
+
+        _items.Clear();
+        RestaurantId = restaurantId;
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
 }
