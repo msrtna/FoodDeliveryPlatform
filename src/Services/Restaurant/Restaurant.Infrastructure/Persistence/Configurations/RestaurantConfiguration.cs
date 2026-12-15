@@ -53,6 +53,15 @@ public sealed class RestaurantConfiguration
                 .HasMaxLength(20);
         });
 
+        builder.OwnsOne(r => r.DeliverySettings, settings =>
+        {
+            settings.Property(s => s.MinimumOrderAmount)
+                .HasColumnName("MinimumOrderAmount")
+                .HasPrecision(18, 2)
+                .HasDefaultValue(0m)
+                .IsRequired();
+        });
+
         builder.OwnsMany(r => r.WorkingPeriods, periods =>
         {
             periods.ToTable("RestaurantWorkingPeriods");
@@ -76,7 +85,23 @@ public sealed class RestaurantConfiguration
                 .IsRequired();
         });
 
+        builder.HasMany(r => r.DeliveryAreas)
+            .WithOne()
+            .HasForeignKey(area => area.RestaurantId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(r => r.DeliverySlots)
+            .WithOne()
+            .HasForeignKey(slot => slot.RestaurantId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.Navigation(r => r.Address)
             .IsRequired();
+
+        builder.Navigation(r => r.DeliverySettings)
+            .IsRequired();
+
+        builder.Navigation(r => r.DeliveryAreas)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

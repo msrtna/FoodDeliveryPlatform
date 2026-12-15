@@ -1,6 +1,8 @@
-﻿using FluentValidation;
+﻿
+using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using Ordering.Application.Common.Behaviors;
 
 namespace Ordering.Application;
 
@@ -13,6 +15,9 @@ public static class DependencyInjection
         {
             configuration.RegisterServicesFromAssembly(
                 typeof(DependencyInjection).Assembly);
+
+            configuration.AddOpenBehavior(
+                typeof(ValidationBehavior<,>));
         });
 
         services.AddValidatorsFromAssembly(

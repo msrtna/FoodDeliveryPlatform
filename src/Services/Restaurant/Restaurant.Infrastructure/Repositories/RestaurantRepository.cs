@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using Restaurant.Application.Abstractions.Persistence;
 using Restaurant.Infrastructure.Persistence.Context;
 using RestaurantEntity = Restaurant.Domain.Entities.Restaurant;
@@ -36,9 +37,11 @@ public sealed class RestaurantRepository : IRestaurantRepository
         Guid id,
         CancellationToken cancellationToken = default)
     {
-        return _dbContext.Restaurants.FirstOrDefaultAsync(
-            restaurant => restaurant.Id == id,
-            cancellationToken);
+        return _dbContext.Restaurants
+            .Include(restaurant => restaurant.DeliveryAreas)
+            .FirstOrDefaultAsync(
+                restaurant => restaurant.Id == id,
+                cancellationToken);
     }
 
     public async Task<(IReadOnlyCollection<RestaurantEntity> Items, int TotalCount)>

@@ -9,6 +9,8 @@ public sealed class Restaurant : BaseEntity
 {
     private readonly List<WorkingPeriod> _workingPeriods = [];
     private readonly List<MenuCategory> _menuCategories = [];
+    private readonly List<DeliveryArea> _deliveryAreas = [];
+    private readonly List<DeliverySlot> _deliverySlots = [];
 
     public string Name { get; private set; } = string.Empty;
 
@@ -22,11 +24,19 @@ public sealed class Restaurant : BaseEntity
 
     public DateTime CreatedAtUtc { get; private set; }
 
+    public DeliverySettings DeliverySettings { get; private set; } = null!;
+
     public IReadOnlyCollection<WorkingPeriod> WorkingPeriods =>
         _workingPeriods.AsReadOnly();
 
     public IReadOnlyCollection<MenuCategory> MenuCategories =>
         _menuCategories.AsReadOnly();
+
+    public IReadOnlyCollection<DeliveryArea> DeliveryAreas =>
+        _deliveryAreas.AsReadOnly();
+
+    public IReadOnlyCollection<DeliverySlot> DeliverySlots =>
+        _deliverySlots.AsReadOnly();
 
     private Restaurant()
     {
@@ -42,6 +52,8 @@ public sealed class Restaurant : BaseEntity
         Description = ValidateDescription(description);
         Address = address ?? throw new ArgumentNullException(nameof(address));
         PhoneNumber = ValidatePhoneNumber(phoneNumber);
+
+        DeliverySettings = new DeliverySettings(0);
 
         IsActive = true;
         CreatedAtUtc = DateTime.UtcNow;
@@ -64,6 +76,12 @@ public sealed class Restaurant : BaseEntity
     public void UpdateAddress(RestaurantAddress address)
     {
         Address = address ?? throw new ArgumentNullException(nameof(address));
+    }
+
+    public void UpdateDeliverySettings(DeliverySettings deliverySettings)
+    {
+        DeliverySettings = deliverySettings ??
+            throw new ArgumentNullException(nameof(deliverySettings));
     }
 
     public void UpdateWorkingPeriods(
@@ -99,6 +117,89 @@ public sealed class Restaurant : BaseEntity
 
         _workingPeriods.Clear();
         _workingPeriods.AddRange(periods);
+    }
+
+    public void AddDeliveryArea(DeliveryArea deliveryArea)
+    {
+        ArgumentNullException.ThrowIfNull(deliveryArea);
+
+        if (deliveryArea.RestaurantId != Id)
+        {
+            throw new DomainException(
+                "Delivery area belongs to a different restaurant.");
+        }
+
+        if (_deliveryAreas.Any(existing =>
+                string.Equals(
+                    existing.Province,
+                    deliveryArea.Province,
+                    StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(
+                    existing.City,
+                    deliveryArea.City,
+                    StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new DomainException(
+                "A delivery area for this city already exists.");
+        }
+
+        _deliveryAreas.Add(deliveryArea);
+    }
+
+    public void RemoveDeliveryArea(Guid deliveryAreaId)
+    {
+        var deliveryArea = _deliveryAreas.FirstOrDefault(
+            area => area.Id == deliveryAreaId);
+
+        if (deliveryArea is null)
+        {
+            throw new DomainException("Delivery area was not found.");
+        }
+
+        _deliveryAreas.Remove(deliveryArea);
+    }
+
+    public void AddDeliverySlot(DeliverySlot deliverySlot)
+    {
+        ArgumentNullException.ThrowIfNull(deliverySlot);
+
+        if (deliverySlot.RestaurantId != Id)
+        {
+            throw new DomainException(
+                "Delivery slot belongs to a different restaurant.");
+        }
+
+        var hasOverlap = _deliverySlots.Any(existing =>
+            deliverySlot.StartTimeUtc < existing.EndTimeUtc &&
+            deliverySlot.EndTimeUtc > existing.StartTimeUtc);
+
+        if (hasOverlap)
+        {
+            throw new DomainException(
+                "Delivery slots cannot overlap.");
+        }
+
+        _deliverySlots.Add(deliverySlot);
+    }
+
+    public void RemoveDeliverySlot(Guid deliverySlotId)
+    {
+        var deliverySlot = _deliverySlots.FirstOrDefault(
+            slot => slot.Id == deliverySlotId);
+
+        if (deliverySlot is null)
+        {
+            throw new DomainException(
+                "Delivery slot was not found.");
+        }
+
+        if (deliverySlot.ReservedOrders > 0)
+        {
+            throw new DomainException(
+                "A delivery slot with reservations cannot be removed.");
+        }
+
+        _deliverySlots.Remove(deliverySlot);
     }
 
     public void Activate()

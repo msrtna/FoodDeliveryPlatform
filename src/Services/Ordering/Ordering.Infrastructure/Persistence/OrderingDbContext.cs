@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Ordering.Application.Abstractions.Persistence;
 using Ordering.Domain.Entities;
 
@@ -15,6 +16,15 @@ public sealed class OrderingDbContext : DbContext, IOrderingDbContext
     public DbSet<Cart> Carts => Set<Cart>();
 
     public DbSet<Order> Orders => Set<Order>();
+
+    public DbSet<CustomerAddress> CustomerAddresses =>
+        Set<CustomerAddress>();
+
+    public Task<IDbContextTransaction> BeginTransactionAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return Database.BeginTransactionAsync(cancellationToken);
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

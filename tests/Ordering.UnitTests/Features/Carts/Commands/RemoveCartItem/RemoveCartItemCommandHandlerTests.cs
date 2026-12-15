@@ -131,9 +131,19 @@ public sealed class RemoveCartItemCommandHandlerTests
         DbContextOptions<TestOrderingDbContext> options)
         : DbContext(options), IOrderingDbContext
     {
+        public Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction>
+    BeginTransactionAsync(
+        CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException(
+                "Transactions are not supported by this test context.");
+        }
         public DbSet<Cart> Carts => Set<Cart>();
 
         public DbSet<Order> Orders => Set<Order>();
+
+        public DbSet<CustomerAddress> CustomerAddresses =>
+            Set<CustomerAddress>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

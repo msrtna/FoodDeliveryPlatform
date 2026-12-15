@@ -22,6 +22,79 @@ namespace Restaurant.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Restaurant.Domain.Entities.DeliveryArea", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("DeliveryFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Province")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("RestaurantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RestaurantId", "IsActive")
+                        .HasDatabaseName("IX_RestaurantDeliveryAreas_Restaurant_IsActive");
+
+                    b.HasIndex("RestaurantId", "Province", "City")
+                        .IsUnique()
+                        .HasDatabaseName("IX_RestaurantDeliveryAreas_Restaurant_Province_City");
+
+                    b.ToTable("RestaurantDeliveryAreas", (string)null);
+                });
+
+            modelBuilder.Entity("Restaurant.Domain.Entities.DeliverySlot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EndTimeUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ReservedOrders")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RestaurantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("StartTimeUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RestaurantId", "StartTimeUtc")
+                        .HasDatabaseName("IX_RestaurantDeliverySlots_Restaurant_StartTime");
+
+                    b.HasIndex("RestaurantId", "IsActive", "StartTimeUtc")
+                        .HasDatabaseName("IX_RestaurantDeliverySlots_Restaurant_IsActive_StartTime");
+
+                    b.ToTable("RestaurantDeliverySlots", (string)null);
+                });
+
             modelBuilder.Entity("Restaurant.Domain.Entities.MenuCategory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -118,6 +191,24 @@ namespace Restaurant.Infrastructure.Persistence.Migrations
                     b.ToTable("Restaurants", (string)null);
                 });
 
+            modelBuilder.Entity("Restaurant.Domain.Entities.DeliveryArea", b =>
+                {
+                    b.HasOne("Restaurant.Domain.Entities.Restaurant", null)
+                        .WithMany("DeliveryAreas")
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Restaurant.Domain.Entities.DeliverySlot", b =>
+                {
+                    b.HasOne("Restaurant.Domain.Entities.Restaurant", null)
+                        .WithMany("DeliverySlots")
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Restaurant.Domain.Entities.MenuCategory", b =>
                 {
                     b.HasOne("Restaurant.Domain.Entities.Restaurant", null)
@@ -138,6 +229,26 @@ namespace Restaurant.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Restaurant.Domain.Entities.Restaurant", b =>
                 {
+                    b.OwnsOne("Restaurant.Domain.ValueObjects.DeliverySettings", "DeliverySettings", b1 =>
+                        {
+                            b1.Property<Guid>("RestaurantId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<decimal>("MinimumOrderAmount")
+                                .ValueGeneratedOnAdd()
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)")
+                                .HasDefaultValue(0m)
+                                .HasColumnName("MinimumOrderAmount");
+
+                            b1.HasKey("RestaurantId");
+
+                            b1.ToTable("Restaurants");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RestaurantId");
+                        });
+
                     b.OwnsOne("Restaurant.Domain.ValueObjects.RestaurantAddress", "Address", b1 =>
                         {
                             b1.Property<Guid>("RestaurantId")
@@ -207,6 +318,9 @@ namespace Restaurant.Infrastructure.Persistence.Migrations
                     b.Navigation("Address")
                         .IsRequired();
 
+                    b.Navigation("DeliverySettings")
+                        .IsRequired();
+
                     b.Navigation("WorkingPeriods");
                 });
 
@@ -217,6 +331,10 @@ namespace Restaurant.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Restaurant.Domain.Entities.Restaurant", b =>
                 {
+                    b.Navigation("DeliveryAreas");
+
+                    b.Navigation("DeliverySlots");
+
                     b.Navigation("MenuCategories");
                 });
 #pragma warning restore 612, 618
